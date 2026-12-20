@@ -1,5 +1,5 @@
 /* 321心靈快餐 · 主程式（ES5，給 WPS／舊 WebView 也能跑） */
-var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220bc';
+var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220bc-bg1221';
 var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', tts: 'https://azure-tts.spch321.workers.dev', model: 'claude-sonnet-4-6' };
 var VOICES = { zh: ['zh-TW-YunJheNeural', 'zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural'], en: ['en-US-AndrewNeural', 'en-US-AvaNeural', 'en-US-BrianNeural'], zs: ['zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural', 'zh-TW-YunJheNeural'] };
 var EPOCH = [2026, 10, 2];
@@ -365,7 +365,7 @@ function vMe() {
     '<p class="eyebrow">' + esc(T('setTheme')) + '</p>' + segRow(T('themes').split('|'), ['', 'light', 'sepia', 'dark'].indexOf(S.set.theme), 'settheme') +
     '<p class="eyebrow">' + esc(T('setLang')) + '</p>' + segRow(['繁體中文', '简体中文', 'English'], L() === 'zs' ? 1 : (L() === 'en' ? 2 : 0), 'setlang') + '</div>';
   h += '<div class="card"><p class="eyebrow">' + esc(T('setVoice')) + '</p>' + segRow([T('vHuman'), T('vDevice')], S.set.human ? 0 : 1, 'sethuman') +
-    (S.set.human ? '<p class="eyebrow">' + esc(T('voiceWho')) + '</p>' + segRow(T('voiceNames').split('|'), S.set.voice, 'setvoice') : '') +
+    (S.set.human ? '<p class="eyebrow">' + esc(T('voiceWho')) + '</p>' + segRow(T('voiceNames').split('|'), voiceIdx(), 'setvoice') : '') +
     '<p class="eyebrow">' + esc(T('voiceRate')) + '</p>' + segRow(T('rates').split('|'), S.set.rate + 2, 'setrate') +
     '<button class="btn sm" data-act="voicetest" style="margin-top:10px">🔊 ' + esc(T('voiceTest')) + '</button></div>';
   try { if (window.BREF) h += BREF.settingHtml(); } catch (e) { }
@@ -504,7 +504,8 @@ function quizPaint() {
 function fuHtml() { var a = T('fu_' + (S.set.aud || 'adult')).split('|'), h = '<div class="fu">'; eachA(a, function (x) { var p = x.split('~'); h += '<button class="fu-chip" data-act="fu" data-q="' + esc(p[1] || p[0]) + '">' + esc(p[0]) + '</button>'; }); return h + '</div>'; }
 
 /* ---------- 語音設定給 ext.js 用 ---------- */
-function voiceName() { var v = VOICES[dl()] || VOICES.zh; return v[S.set.voice] || v[0]; }
+function voiceIdx() { if (S.set.vc) return S.set.voice || 0; var d = dl(); return d === 'zh' ? 2 : (d === 'zs' ? 1 : 0); }
+function voiceName() { var v = VOICES[dl()] || VOICES.zh; return v[voiceIdx()] || v[0]; }
 function rateAttr() { var r = S.set.rate * 10; return (r >= 0 ? '+' : '') + r + '%'; }
 function isBusy() { return !!((typeof spk !== 'undefined' && spk.on) || (typeof sayKey !== 'undefined' && sayKey) || (typeof chatBusy !== 'undefined' && chatBusy) || (window.MX && MX.busy && MX.busy()) || $('#hsheet') || $('.rw-mask') || (window.CR && CR.role)); }
 
@@ -2161,7 +2162,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'settheme') { S.set.theme = ['', 'light', 'sepia', 'dark'][i]; save(); applyChrome(); render(); }
   else if (a === 'setlang') switchLang(['zh', 'zs', 'en'][i]);
   else if (a === 'sethuman') { S.set.human = !i; save(); render(); }
-  else if (a === 'setvoice') { S.set.voice = i; save(); render(); }
+  else if (a === 'setvoice') { S.set.voice = i; S.set.vc = 1; save(); render(); }
   else if (a === 'setrate') { S.set.rate = i - 2; save(); render(); }
   else if (a === 'voicetest') speakText(T('voiceSample'), 'vt');
   else if (a === 'setaud') { S.set.aud = AUD_KEYS[i]; save(); render(); toast(T('audSet', T('auds').split('|')[i])); }
