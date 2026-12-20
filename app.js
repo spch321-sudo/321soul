@@ -1,5 +1,5 @@
 /* 321心靈快餐 · 主程式（ES5，給 WPS／舊 WebView 也能跑） */
-var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220';
+var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220b';
 var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', tts: 'https://azure-tts.spch321.workers.dev', model: 'claude-sonnet-4-6' };
 var VOICES = { zh: ['zh-TW-YunJheNeural', 'zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural'], en: ['en-US-AndrewNeural', 'en-US-AvaNeural', 'en-US-BrianNeural'], zs: ['zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural', 'zh-TW-YunJheNeural'] };
 var EPOCH = [2026, 10, 2];
@@ -788,7 +788,7 @@ var PRE321G = [[/[種种]地/g,'眾第'],[/看中/g,'看眾'],[/[處处]女/g,'�
  [/裂[縫缝]/g,"裂鳳"],
  [/耶路撒冷/g,"耶路仨冷"],
  [/撒母耳/g,"仨母耳"],
- [/撒迦利[亞亚]/g,"薩迦利亞"],[/得[進进]/g,"德進"],
+ [/撒迦利[亞亚]/g,"薩迦利亞"],[/得[進进]/g,"德進"],[/次行/g,"次形"],
  [/撒拉/g,"仨拉"],
  [/撒[瑪玛]利[亞亚]/g,"仨瑪利亞"],
  [/撒督/g,"仨督"],
