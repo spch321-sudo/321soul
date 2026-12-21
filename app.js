@@ -1,5 +1,5 @@
 /* 321心靈快餐 · 主程式（ES5，給 WPS／舊 WebView 也能跑） */
-var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220bc-bg1221h-sp1222';
+var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220bc-bg1221h-sp1222-pn1222';
 var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', tts: 'https://azure-tts.spch321.workers.dev', model: 'claude-sonnet-4-6' };
 var VOICES = { zh: ['zh-TW-YunJheNeural', 'zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural'], en: ['en-US-AndrewNeural', 'en-US-AvaNeural', 'en-US-BrianNeural'], zs: ['zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural', 'zh-TW-YunJheNeural'] };
 var EPOCH = [2026, 10, 2];
@@ -806,7 +806,7 @@ var PRE321G = [[/[種种]地/g,'眾第'],[/看中/g,'看眾'],[/[處处]女/g,'�
  [/撒[縵缦]/g,"仨縵"]]);
 function pre321g(x){for(var i=0;i<PRE321G.length;i++)x=x.replace(PRE321G[i][0],PRE321G[i][1]);return x}
 var TTS_FIX = [
-  [/(與主|與神|與祂|與他|與你|與我|一起|彼此|和主|跟主|同心)同行/g, '$1同形'], [/(与主|与神|与祂|与他|与你|与我|一起|彼此|和主|跟主|同心)同行/g, '$1同形'],
+  [/多行(?=神蹟|神迹|奇事|奇蹟|奇迹|不義|不义|善事)/g,'多形'],[/(與主|與神|與祂|與他|與你|與我|一起|彼此|和主|跟主|同心)同行/g, '$1同形'], [/(与主|与神|与祂|与他|与你|与我|一起|彼此|和主|跟主|同心)同行/g, '$1同形'],
   [/重生/g, '蟲生'], [/重擔/g, '眾擔'], [/重担/g, '众担'],
   [/差遣/g, '拆遣'], [/差派/g, '拆派'], [/差役/g, '拆役'],
   [/背起/g, '揹起'], [/背負/g, '揹負'], [/背负/g, '揹负'], [/背著/g, '揹著'], [/背着/g, '揹着'],
