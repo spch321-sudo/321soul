@@ -1,5 +1,5 @@
 /* 321心靈快餐 · 主程式（ES5，給 WPS／舊 WebView 也能跑） */
-var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220bc-bg1221h';
+var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220bc-bg1221h-sp1222';
 var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', tts: 'https://azure-tts.spch321.workers.dev', model: 'claude-sonnet-4-6' };
 var VOICES = { zh: ['zh-TW-YunJheNeural', 'zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural'], en: ['en-US-AndrewNeural', 'en-US-AvaNeural', 'en-US-BrianNeural'], zs: ['zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural', 'zh-TW-YunJheNeural'] };
 var EPOCH = [2026, 10, 2];
@@ -507,6 +507,7 @@ function fuHtml() { var a = T('fu_' + (S.set.aud || 'adult')).split('|'), h = '<
 function voiceIdx() { if (S.set.vc) return S.set.voice || 0; var d = dl(); return d === 'zh' ? 2 : (d === 'zs' ? 1 : 0); }
 function voiceName() { var v = VOICES[dl()] || VOICES.zh; return v[voiceIdx()] || v[0]; }
 function rateAttr() { var r = S.set.rate * 10; return (r >= 0 ? '+' : '') + r + '%'; }
+function ttsApplyRate(a) { try { var f = 1 + (parseFloat(rateAttr()) || 0) / 100; a.defaultPlaybackRate = f; a.playbackRate = f; a.preservesPitch = true; a.webkitPreservesPitch = true; } catch (e) { } }
 function isBusy() { return !!((typeof spk !== 'undefined' && spk.on) || (typeof sayKey !== 'undefined' && sayKey) || (typeof chatBusy !== 'undefined' && chatBusy) || (window.MX && MX.busy && MX.busy()) || $('#hsheet') || $('.rw-mask') || (window.CR && CR.role)); }
 
 /* ---------- 安裝提示 ---------- */
@@ -870,7 +871,7 @@ function ttsCachePut(key, buf) {
 }
 function ttsFetch(text, cb, quick) {
   if (!S.set.human || navigator.onLine === false) { cb(null); return; }
-  var vn = voiceName(), ra = rateAttr(), key = ttsKey(text, vn, ra);
+  var vn = voiceName(), ra = '+0%', key = ttsKey(text, vn, ra);      /* sp1222：語速不再交給雲端合成，固定正常速度、同一句共用一份錄音；快慢由 playbackRate 調 */
   ttsCacheGet(key, function (buf) {
     if (buf) { cb(URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }))); return; }
     if (Date.now() < ttsDownUntil) { ttsLastErr = 'cloud paused'; cb(null); return; }
@@ -963,9 +964,9 @@ function ttsPlayFrom(i) {
   var go2 = function () {
     for (var k = i + 1; k <= i + TTS_LOOK; k++) ttsPrefetch(k); if (!spk.on || spk.abort) return; var url = spk.cache[i];
     if (!url) { ttsNativeFrom(i); return; }
-    spk.native = false; ttsBtnState('playing'); var a = ttsAudio(); a.onended = null; a.onerror = null; a.ontimeupdate = null; a.src = url;
+    spk.native = false; ttsBtnState('playing'); var a = ttsAudio(); a.onended = null; a.onerror = null; a.ontimeupdate = null; ttsApplyRate(a); a.src = url;
     a.ontimeupdate = function () { if (!spk.on || spk.idx !== i) return; var d = a.duration; if (d && isFinite(d)) raProgress(spk.items[i], a.currentTime / d); };
-    a.onloadedmetadata = a.ondurationchange = function () { if (spk.on && spk.idx === i && a.duration && isFinite(a.duration)) ttsWdArm(i, a.duration * 1000 + 5000); };
+    a.onloadedmetadata = a.ondurationchange = function () { if (spk.on && spk.idx === i && a.duration && isFinite(a.duration)) ttsWdArm(i, a.duration * 1000 / (a.playbackRate || 1) + 5000); };
     a.onended = function () { a.ontimeupdate = null; ttsWdClear(); if (spk.on && !spk.abort) ttsPlayFrom(i + 1); };
     a.onerror = function () { ttsWdClear(); if (spk.on && !spk.abort) ttsNativeFrom(i); };
     ttsWdArm(i, ttsWdGuess(spk.items[i].text));
@@ -1010,7 +1011,7 @@ function speakText(text, key, onEnd) {
     load(k); load(k + 1);
     var go = function () {
       if (sayKey !== my) return; var url = got[k]; if (!url) { nat(k); return; }
-      var a = ttsAudio(); a.onended = function () { play(k + 1); }; a.onerror = function () { nat(k); }; a.ontimeupdate = null; a.src = url;
+      var a = ttsAudio(); a.onended = function () { play(k + 1); }; a.onerror = function () { nat(k); }; a.ontimeupdate = null; ttsApplyRate(a); a.src = url;
       var p = a.play(); if (p && p['catch']) p['catch'](function () { nat(k); });
     };
     if (got[k] === 0) wait[k] = go; else go();
@@ -2163,7 +2164,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'setlang') switchLang(['zh', 'zs', 'en'][i]);
   else if (a === 'sethuman') { S.set.human = !i; save(); render(); }
   else if (a === 'setvoice') { S.set.voice = i; S.set.vc = 1; save(); render(); }
-  else if (a === 'setrate') { S.set.rate = i - 2; save(); render(); }
+  else if (a === 'setrate') { S.set.rate = i - 2; save(); render(); if (ttsEl) ttsApplyRate(ttsEl); }
   else if (a === 'voicetest') speakText(T('voiceSample'), 'vt');
   else if (a === 'setaud') { S.set.aud = AUD_KEYS[i]; save(); render(); toast(T('audSet', T('auds').split('|')[i])); }
   else if (a === 'setaud2') { S.set.aud = AUD_KEYS[i]; save(); closeHSheet(); if (XZ.open) drawXz(); toast(T('audSet', T('auds').split('|')[i])); }
