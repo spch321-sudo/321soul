@@ -1,5 +1,5 @@
 /* 321心靈快餐 · 主程式（ES5，給 WPS／舊 WebView 也能跑） */
-var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220bc-bg1221h-sp1222-pn1222-xc1224';
+var APPVER = '2026.1102.164546-ws23-xz1103-au1103-xzm1103-rf1105-cs1109-ub1109-nv1109-lg1111-br1119-st1205-pn1220-gn1220bc-bg1221h-sp1222-pn1222-xc1224-sh1226';
 var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', tts: 'https://azure-tts.spch321.workers.dev', model: 'claude-sonnet-4-6' };
 var VOICES = { zh: ['zh-TW-YunJheNeural', 'zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural'], en: ['en-US-AndrewNeural', 'en-US-AvaNeural', 'en-US-BrianNeural'], zs: ['zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural', 'zh-TW-YunJheNeural'] };
 var EPOCH = [2026, 10, 2];
@@ -1684,7 +1684,7 @@ function cardAutoFit() {
 function cardBlob(url) { var b = atob(url.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: url.indexOf('data:image/jpeg') === 0 ? 'image/jpeg' : 'image/png' }); }
 function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function holdSave() { openHSheet('<div class="sheet-title">' + T('holdT') + '</div><div class="hl-tip">' + T('holdS') + '</div><div class="holdpv"><img src="' + cardImg + '" alt=""></div><div class="sheet-acts" style="margin-top:12px"><button class="btn" data-act="hclose">' + T('close') + '</button></div>'); }
-function shareFile() { var f; try { f = new File([cardBlob(cardImg)], '321-card.' + cardExt(), { type: cardExt() === 'jpg' ? 'image/jpeg' : 'image/png' }); } catch (e) { return false; } if (navigator.canShare && navigator.canShare({ files: [f] })) { var p = navigator.share({ files: [f], title: T('appName') }); if (p && p['catch']) p['catch'](function () { }); return true; } return false; }
+function shareFile() { var f; try { f = new File([cardBlob(cardImg)], '321-card.' + cardExt(), { type: cardExt() === 'jpg' ? 'image/jpeg' : 'image/png' }); } catch (e) { return false; } if (navigator.canShare && navigator.canShare({ files: [f] })) { var p = navigator.share({ files: [f] }); if (p && p['catch']) p['catch'](function () { }); return true; } return false; }
 function cardSave() { if (!cardImg) return; if (isIOS()) { if (!shareFile()) holdSave(); else toast(T('saveIOS')); return; } var a = document.createElement('a'); a.href = cardImg; a.download = '321-soul-' + now() + '.' + cardExt(); document.body.appendChild(a); a.click(); document.body.removeChild(a); toast(T('savedFile')); }
 function cardShare() { if (!cardImg) return; if (!shareFile()) cardSave(); }
 var px = { q: '', page: 1, items: [], busy: false, end: false };
