@@ -65,3 +65,6 @@
 - 每篇：經文、信息、行動指引、禱告、奉主的名祝福；小智 AI、一起共讀、畫線默想、朗讀、美圖
 - 每集影片：data/videos.json（{編號:{t:繁體, s:簡體}}），GitHub Actions 每天自動同步播放清單
 - 發佈：整個資料夾放到 GitHub Pages（建議 repo：321soul）
+
+## eco1230 321 App 生態系
+- 新增 eco321.js（與互動聖經同一份）：「我的」頁多一張「更多 321 App」卡片（總表來自 bible/apps321.json）。
